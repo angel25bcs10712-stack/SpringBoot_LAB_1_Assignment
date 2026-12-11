@@ -2,7 +2,8 @@ package com.devconnect.DevConnect.controller;
 
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
-import com.devconnect.DevConnect.model.Developer;
+import com.devconnect.DevConnect.dto.developer.PatchDeveloperRequestDTO;
+import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequestDTO;
 import com.devconnect.DevConnect.service.DeveloperService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -23,8 +24,8 @@ public class DeveloperController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Developer>> getDevelopers() {
-        List<Developer> allDevelopers = developerService.getAllDevelopers();
+    public ResponseEntity<List<DeveloperResponseDTO>> getDevelopers() {
+        List<DeveloperResponseDTO> allDevelopers = developerService.getAllDevelopers();
 
         if(allDevelopers == null || allDevelopers.isEmpty()) {
             return ResponseEntity.notFound().build();
@@ -34,8 +35,8 @@ public class DeveloperController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Developer> getDeveloperById(@PathVariable Long id) {
-        Optional<Developer> developer = developerService.getDeveloperById(id);
+    public ResponseEntity<DeveloperResponseDTO> getDeveloperById(@PathVariable Long id) {
+        Optional<DeveloperResponseDTO> developer = developerService.getDeveloperById(id);
 
         if(developer.isEmpty()) {
             return ResponseEntity.notFound().build();
@@ -45,12 +46,12 @@ public class DeveloperController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<Developer>> getDeveloperBySkill(
+    public ResponseEntity<List<DeveloperResponseDTO>> getDeveloperBySkill(
             @RequestParam String skill,
             @RequestParam(required = false) String name,
             @RequestParam(defaultValue = "10") int count) {
 
-        List<Developer> developers = developerService.getDevelopersBySkill(skill);
+        List<DeveloperResponseDTO> developers = developerService.getDevelopersBySkill(skill);
         if(developers == null || developers.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
@@ -69,5 +70,31 @@ public class DeveloperController {
         }
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<DeveloperResponseDTO> replaceDeveloper(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateDeveloperRequestDTO request) {
+        DeveloperResponseDTO response = developerService.replaceDeveloper(id, request);
+        if (response == null) {
+            return developerService.getDeveloperById(id).isPresent()
+                    ? ResponseEntity.status(HttpStatus.CONFLICT).build()
+                    : ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<DeveloperResponseDTO> updateDeveloper(
+            @PathVariable Long id,
+            @Valid @RequestBody PatchDeveloperRequestDTO request) {
+        DeveloperResponseDTO response = developerService.updateDeveloper(id, request);
+        if (response == null) {
+            return developerService.getDeveloperById(id).isPresent()
+                    ? ResponseEntity.status(HttpStatus.CONFLICT).build()
+                    : ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(response);
     }
 }
