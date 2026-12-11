@@ -48,13 +48,9 @@ IDs and `createdAt` are server-generated. For PATCH, omitted fields are unchange
 
 ## Verification
 
-- Created and retrieved developers and projects.
-- Listed records and performed PUT/PATCH updates.
-- Verified PATCH leaves omitted fields unchanged.
-- Searched matching and nonmatching skills.
-- Retrieved projects by developer.
-- Verified unknown IDs and duplicate email/phone/title conflicts.
-- Tests use an isolated H2 database and do not require PostgreSQL.
+- Source compiles and the Spring context test passes with an isolated H2 database.
+- PostgreSQL role `devconnect_a` and database `devconnecta` were created locally for live verification.
+- Live HTTP/Postman flows remain to be run in the launched application; POST/GET/PUT/PATCH behavior is represented in `postman_collection.json`.
 
 ## Postman
 
